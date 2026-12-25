@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <link rel="icon" type="image/jpeg" href="icon.jpg">
-<link rel="apple-touch-icon" href="icon.jpg">
+    <link rel="apple-touch-icon" href="icon.jpg">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Daily Macro & Calorie Tracker</title>
@@ -584,14 +584,6 @@
                 editingFavId: null
             };
 
-            // State (merge saved goals with defaults for backward compatibility)
-            let state = {
-                selectedDate: getTodayDateString(),
-                entriesByDate: loadJSON(STORAGE_ENTRIES_KEY, {}),
-                goals: { ...DEFAULT_GOALS, ...loadJSON(STORAGE_GOALS_KEY, {}) },
-                editingId: null
-            };
-
             // DOM Elements
             const datePicker = document.getElementById('datePicker');
             const prevDayBtn = document.getElementById('prevDayBtn');
@@ -894,6 +886,97 @@
                 datePicker.value = state.selectedDate;
                 selectedDateLabel.textContent = formatReadableDate(state.selectedDate);
                 renderFavorites();
+
+                const entries = state.entriesByDate[state.selectedDate] || [];
+                entryCountBadge.textContent = `${entries.length} ${entries.length === 1 ? 'item' : 'items'}`;
+
+                // Calculate Totals
+                let totalP = 0, totalF = 0, totalC = 0, totalFiber = 0, totalSalt = 0, totalKcal = 0;
+                entries.forEach(item => {
+                    totalP += Number(item.protein) || 0;
+                    totalF += Number(item.fat) || 0;
+                    totalC += Number(item.carbs) || 0;
+                    totalFiber += Number(item.fiber) || 0;
+                    totalSalt += Number(item.salt) || 0;
+                    totalKcal += Number(item.calories) || 0;
+                });
+
+                // Update Summary Cards
+                cardProteinVal.textContent = roundNum(totalP);
+                cardProteinGoal.textContent = state.goals.protein;
+                barProtein.style.width = `${Math.min(100, state.goals.protein > 0 ? (totalP / state.goals.protein) * 100 : 0)}%`;
+
+                cardFatVal.textContent = roundNum(totalF);
+                cardFatGoal.textContent = state.goals.fat;
+                barFat.style.width = `${Math.min(100, state.goals.fat > 0 ? (totalF / state.goals.fat) * 100 : 0)}%`;
+
+                cardCarbsVal.textContent = roundNum(totalC);
+                cardCarbsGoal.textContent = state.goals.carbs;
+                barCarbs.style.width = `${Math.min(100, state.goals.carbs > 0 ? (totalC / state.goals.carbs) * 100 : 0)}%`;
+
+                cardFiberVal.textContent = roundNum(totalFiber);
+                cardFiberGoal.textContent = state.goals.fiber;
+                barFiber.style.width = `${Math.min(100, state.goals.fiber > 0 ? (totalFiber / state.goals.fiber) * 100 : 0)}%`;
+
+                cardSaltVal.textContent = Math.round(totalSalt).toLocaleString();
+                cardSaltGoal.textContent = Math.round(state.goals.salt).toLocaleString();
+                const saltPct = state.goals.salt > 0 ? (totalSalt / state.goals.salt) * 100 : 0;
+                barSalt.style.width = `${Math.min(100, saltPct)}%`;
+                barSalt.className = saltPct > 100
+                    ? 'h-full bg-rose-500 rounded-full transition-all duration-300'
+                    : 'h-full bg-slate-400 rounded-full transition-all duration-300';
+
+                cardCaloriesVal.textContent = Math.round(totalKcal).toLocaleString();
+                cardCaloriesGoal.textContent = Math.round(state.goals.calories).toLocaleString();
+                barCalories.style.width = `${Math.min(100, state.goals.calories > 0 ? (totalKcal / state.goals.calories) * 100 : 0)}%`;
+
+                // Update Table Footer Totals
+                totalProteinCell.textContent = `${roundNum(totalP)}g`;
+                totalFatCell.textContent = `${roundNum(totalF)}g`;
+                totalCarbsCell.textContent = `${roundNum(totalC)}g`;
+                totalFiberCell.textContent = `${roundNum(totalFiber)}g`;
+                totalSaltCell.textContent = `${Math.round(totalSalt).toLocaleString()}mg`;
+                totalCaloriesCell.textContent = Math.round(totalKcal).toLocaleString();
+
+                // Populate Table Body
+                entriesTableBody.innerHTML = '';
+                if (entries.length === 0) {
+                    entriesTableBody.innerHTML = `
+                        <tr>
+                            <td colspan="8" class="py-10 px-5 text-center text-slate-400 text-sm">
+                                No entries logged for ${formatReadableDate(state.selectedDate)}. Use Quick-Add Favorites or the form above to log your first item.
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+
+                entries.forEach(item => {
+                    const tr = document.createElement('tr');
+                    tr.className = state.editingId === item.id ? 'bg-indigo-50/50' : 'hover:bg-slate-50/80 transition-colors';
+
+                    if (state.editingId === item.id) {
+                        tr.innerHTML = `
+                            <td class="py-2 px-3 sm:px-4">
+                                <input type="text" data-edit="name" value="${escapeHtml(item.name)}" class="w-full px-2.5 py-1.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900" />
+                            </td>
+                            <td class="py-2 px-1">
+                                <input type="number" step="any" min="0" data-edit="protein" value="${item.protein}" class="w-16 ml-auto block px-2 py-1.5 text-sm text-right bg-white border border-slate-300 rounded-lg tabular-nums" />
+                            </td>
+                            <td class="py-2 px-1">
+                                <input type="number" step="any" min="0" data-edit="fat" value="${item.fat}" class="w-16 ml-auto block px-2 py-1.5 text-sm text-right bg-white border border-slate-300 rounded-lg tabular-nums" />
+                            </td>
+                            <td class="py-2 px-1">
+                                <input type="number" step="any" min="0" data-edit="carbs" value="${item.carbs}" class="w-16 ml-auto block px-2 py-1.5 text-sm text-right bg-white border border-slate-300 rounded-lg tabular-nums" />
+                            </td>
+                            <td class="py-2 px-1">
+                                <input type="number" step="any" min="0" data-edit="fiber" value="${item.fiber || 0}" class="w-16 ml-auto block px-2 py-1.5 text-sm text-right bg-white border border-slate-300 rounded-lg tabular-nums" />
+                            </td>
+                            <td class="py-2 px-1">
+                                <input type="number" step="any" min="0" data-edit="salt" value="${item.salt || 0}" class="w-20 ml-auto block px-2 py-1.5 text-sm text-right bg-white border border-slate-300 rounded-lg tabular-nums" />
+                            </td>
+                            <td class="py-2 px-1">
+                                <input type="number" step="any" min="0" data-edit="calories" value="${item.calories}" class="w-20 ml-auto block px-2 py-1.5 text-sm text-right bg-white border border-slate-300 rounded-lg tabular-nums" />
                             </td>
                             <td class="py-2 px-3 sm:px-4 text-right">
                                 <div class="flex items-center justify-end gap-1">
@@ -911,7 +994,6 @@
                             </td>
                         `;
                     } else {
-                        // Standard Display Row
                         tr.innerHTML = `
                             <td class="py-3 px-4 sm:px-5 font-medium text-slate-900">${escapeHtml(item.name)}</td>
                             <td class="py-3 px-2 text-right tabular-nums text-slate-700">${roundNum(item.protein)}</td>
