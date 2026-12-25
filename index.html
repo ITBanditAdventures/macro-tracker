@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Macro & Calorie Tracker</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind Config for clean customization -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom subtle scrollbar for tables and modals */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Hide number input spinners for cleaner fast data entry */
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Main Container -->
+    <div class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-1 flex flex-col gap-6">
+
+        <!-- Header & Date Navigation -->
+        <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center shadow-sm shrink-0">
+                    <!-- Minimalist SVG Icon -->
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">Macro Tracker</h1>
+                    <p class="text-xs sm:text-sm text-slate-500 font-medium">Fast daily nutrition logging</p>
+                </div>
+            </div>
+
+            <!-- Date Picker Bar -->
+            <div class="flex items-center bg-white border border-slate-200 rounded-xl p-1 shadow-sm self-start md:self-auto w-full md:w-auto justify-between">
+                <button id="prevDayBtn" title="Previous Day" class="p-2 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+                    </svg>
+                </button>
+
+                <div class="flex items-center gap-2 px-2">
+                    <input type="date" id="datePicker" class="text-sm font-semibold text-slate-800 bg-transparent border-none focus:outline-none focus:ring-0 cursor-pointer" />
+                </div>
+
+                <button id="nextDayBtn" title="Next Day" class="p-2 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+                    </svg>
+                </button>
+
+                <div class="w-px h-5 bg-slate-200 mx-1"></div>
+
+                <button id="todayBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors">
+                    Today
+                </button>
+            </div>
+        </header>
+
+        <!-- Summary Cards Grid -->
+        <section class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4" aria-label="Daily Totals Summary">
+            <!-- Protein Card -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col gap-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Protein</span>
+                    <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+                </div>
+                <div class="flex items-baseline gap-1.5">
+                    <span id="cardProteinVal" class="text-2xl font-bold text-slate-900 tabular-nums">0</span>
+                    <span class="text-xs font-medium text-slate-500 tabular-nums">/ <span id="cardProteinGoal">150</span>g</span>
+                </div>
+                <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mt-1">
+                    <div id="barProtein" class="h-full bg-blue-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Fat Card -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col gap-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Fat</span>
+                    <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                </div>
+                <div class="flex items-baseline gap-1.5">
+                    <span id="cardFatVal" class="text-2xl font-bold text-slate-900 tabular-nums">0</span>
+                    <span class="text-xs font-medium text-slate-500 tabular-nums">/ <span id="cardFatGoal">65</span>g</span>
+                </div>
+                <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mt-1">
+                    <div id="barFat" class="h-full bg-amber-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Carbs Card -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col gap-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Carbs</span>
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                </div>
+                <div class="flex items-baseline gap-1.5">
+                    <span id="cardCarbsVal" class="text-2xl font-bold text-slate-900 tabular-nums">0</span>
+                    <span class="text-xs font-medium text-slate-500 tabular-nums">/ <span id="cardCarbsGoal">100</span>g</span>
+                </div>
+                <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mt-1">
+                    <div id="barCarbs" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Fiber Card -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col gap-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Fiber</span>
+                    <span class="w-2 h-2 rounded-full bg-teal-500"></span>
+                </div>
+                <div class="flex items-baseline gap-1.5">
+                    <span id="cardFiberVal" class="text-2xl font-bold text-slate-900 tabular-nums">0</span>
+                    <span class="text-xs font-medium text-slate-500 tabular-nums">/ <span id="cardFiberGoal">25</span>g</span>
+                </div>
+                <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mt-1">
+                    <div id="barFiber" class="h-full bg-teal-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Salt Card -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col gap-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Salt</span>
+                    <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+                </div>
+                <div class="flex items-baseline gap-1.5">
+                    <span id="cardSaltVal" class="text-2xl font-bold text-slate-900 tabular-nums">0</span>
+                    <span class="text-xs font-medium text-slate-500 tabular-nums">/ <span id="cardSaltGoal">2,300</span>mg</span>
+                </div>
+                <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mt-1">
+                    <div id="barSalt" class="h-full bg-slate-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Calories Card -->
+            <div class="col-span-2 md:col-span-1 bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-sm flex flex-col gap-2 text-white">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Calories</span>
+                    <button id="openGoalsBtn" class="text-[11px] font-medium text-slate-300 hover:text-white underline underline-offset-2 transition-colors">
+                        Edit Goals
+                    </button>
+                </div>
+                <div class="flex items-baseline gap-1.5">
+                    <span id="cardCaloriesVal" class="text-2xl font-bold text-white tabular-nums">0</span>
+                    <span class="text-xs font-medium text-slate-400 tabular-nums">/ <span id="cardCaloriesGoal">1,800</span> kcal</span>
+                </div>
+                <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mt-1">
+                    <div id="barCalories" class="h-full bg-indigo-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quick-Add Favorites Bar -->
+        <section class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm" aria-label="Quick-Add Favorites">
+            <div class="flex items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2">
+                    <svg class="w-4 h-4 text-amber-500" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z" />
+                    </svg>
+                    <h2 class="text-sm font-bold text-slate-800">Quick-Add Favorites</h2>
+                    <span class="text-[11px] font-medium text-slate-400 hidden sm:inline">(1-click log)</span>
+                </div>
+                <button id="openFavoritesBtn" type="button" class="px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors flex items-center gap-1 cursor-pointer">
+                    + Manage Favorites
+                </button>
+            </div>
+            <div id="favoritesGrid" class="flex flex-wrap gap-2">
+                <!-- Dynamically Populated Favorite Pills -->
+            </div>
+        </section>
+
+        <!-- Quick Data Entry Form -->
+        <section class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm" aria-label="Quick Add Entry">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                    Quick Add Entry
+                    <span class="text-[11px] font-medium text-slate-400 hidden sm:inline">(Press Enter to submit)</span>
+                </h2>
+                <div class="flex items-center gap-2">
+                    <button id="saveAsFavoriteBtn" type="button" title="Save current form values to Quick-Add Favorites"
+                        class="text-xs font-semibold text-slate-600 hover:text-amber-600 bg-slate-100 hover:bg-amber-50 px-2.5 py-1 rounded-full transition-colors flex items-center gap-1 cursor-pointer">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z" />
+                        </svg>
+                        Save as Favorite
+                    </button>
+                    <span id="selectedDateLabel" class="text-xs font-semibold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full"></span>
+                </div>
+            </div>
+
+            <form id="entryForm" class="grid grid-cols-2 sm:grid-cols-12 gap-3 items-end">
+                <!-- Item Name -->
+                <div class="col-span-2 sm:col-span-3">
+                    <label for="inputName" class="block text-xs font-semibold text-slate-600 mb-1">Food / Item Name</label>
+                    <input type="text" id="inputName" placeholder="e.g., Eggs, Oats" required
+                        class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-slate-900 transition-all placeholder:text-slate-400" />
+                </div>
+
+                <!-- Protein -->
+                <div class="col-span-1 sm:col-span-1 md:col-span-1 lg:col-span-1">
+                    <label for="inputProtein" class="block text-xs font-semibold text-slate-600 mb-1">Prot (g)</label>
+                    <input type="number" id="inputProtein" step="any" min="0" placeholder="0"
+                        class="w-full px-2.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all tabular-nums placeholder:text-slate-400" />
+                </div>
+
+                <!-- Fat -->
+                <div class="col-span-1 sm:col-span-1 md:col-span-1 lg:col-span-1">
+                    <label for="inputFat" class="block text-xs font-semibold text-slate-600 mb-1">Fat (g)</label>
+                    <input type="number" id="inputFat" step="any" min="0" placeholder="0"
+                        class="w-full px-2.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition-all tabular-nums placeholder:text-slate-400" />
+                </div>
+
+                <!-- Carbs -->
+                <div class="col-span-1 sm:col-span-1 md:col-span-1 lg:col-span-1">
+                    <label for="inputCarbs" class="block text-xs font-semibold text-slate-600 mb-1">Carbs (g)</label>
+                    <input type="number" id="inputCarbs" step="any" min="0" placeholder="0"
+                        class="w-full px-2.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all tabular-nums placeholder:text-slate-400" />
+                </div>
+
+                <!-- Fiber -->
+                <div class="col-span-1 sm:col-span-1 md:col-span-1 lg:col-span-1">
+                    <label for="inputFiber" class="block text-xs font-semibold text-slate-600 mb-1">Fiber (g)</label>
+                    <input type="number" id="inputFiber" step="any" min="0" placeholder="0"
+                        class="w-full px-2.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all tabular-nums placeholder:text-slate-400" />
+                </div>
+
+                <!-- Salt -->
+                <div class="col-span-1 sm:col-span-1 md:col-span-1 lg:col-span-1">
+                    <label for="inputSalt" class="block text-xs font-semibold text-slate-600 mb-1">Salt (mg)</label>
+                    <input type="number" id="inputSalt" step="any" min="0" placeholder="0"
+                        class="w-full px-2.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-500 focus:border-slate-500 transition-all tabular-nums placeholder:text-slate-400" />
+                </div>
+
+                <!-- Calories (Auto or Override) -->
+                <div class="col-span-2 sm:col-span-2 lg:col-span-2">
+                    <label for="inputCalories" class="block text-xs font-semibold text-slate-600 mb-1">Calories <span class="text-[10px] font-normal text-slate-400">(auto)</span></label>
+                    <input type="number" id="inputCalories" step="any" min="0" placeholder="Auto"
+                        class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-slate-900 transition-all tabular-nums placeholder:text-slate-400" />
+                </div>
+
+                <!-- Submit Button -->
+                <div class="col-span-2 sm:col-span-2 lg:col-span-2">
+                    <button type="submit"
+                        class="w-full px-4 py-2.5 bg-slate-900 hover:bg-slate-800 active:scale-[0.98] text-white text-sm font-semibold rounded-xl shadow-sm transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                        </svg>
+                        Add Entry
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Labeled Columns & Rows Table -->
+        <section class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden flex flex-col" aria-label="Entries Table">
+            <!-- Table Toolbar -->
+            <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-slate-50/60">
+                <div class="flex items-center gap-2">
+                    <h3 class="text-sm font-bold text-slate-800">Daily Log</h3>
+                    <span id="entryCountBadge" class="text-xs font-semibold text-slate-600 bg-slate-200/80 px-2 py-0.5 rounded-full tabular-nums">0 items</span>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button id="openHistoryBtn" class="px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
+                        </svg>
+                        Summary History
+                    </button>
+                    <button id="copyCsvBtn" class="px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184" />
+                        </svg>
+                        Quick Copy CSV
+                    </button>
+                    <button id="exportCsvBtn" class="px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                        </svg>
+                        Export CSV
+                    </button>
+                </div>
+            </div>
+
+            <!-- Responsive Table Wrapper -->
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse min-w-[760px]">
+                    <thead>
+                        <tr class="border-b border-slate-200 bg-white text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                            <th class="py-3 px-4 sm:px-5 w-[27%]">Item Name</th>
+                            <th class="py-3 px-2 text-right w-[10%]">Protein (g)</th>
+                            <th class="py-3 px-2 text-right w-[10%]">Fat (g)</th>
+                            <th class="py-3 px-2 text-right w-[10%]">Carbs (g)</th>
+                            <th class="py-3 px-2 text-right w-[10%]">Fiber (g)</th>
+                            <th class="py-3 px-2 text-right w-[10%]">Salt (mg)</th>
+                            <th class="py-3 px-2 text-right w-[11%]">Calories</th>
+                            <th class="py-3 px-4 sm:px-5 text-right w-[12%]">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="entriesTableBody" class="divide-y divide-slate-100 text-sm">
+                        <!-- Dynamically Populated -->
+                    </tbody>
+                    <tfoot>
+                        <tr class="bg-slate-900 text-white font-bold text-sm border-t-2 border-slate-900">
+                            <td class="py-3.5 px-4 sm:px-5">Daily Total</td>
+                            <td id="totalProteinCell" class="py-3.5 px-2 text-right tabular-nums text-blue-300">0g</td>
+                            <td id="totalFatCell" class="py-3.5 px-2 text-right tabular-nums text-amber-300">0g</td>
+                            <td id="totalCarbsCell" class="py-3.5 px-2 text-right tabular-nums text-emerald-300">0g</td>
+                            <td id="totalFiberCell" class="py-3.5 px-2 text-right tabular-nums text-teal-300">0g</td>
+                            <td id="totalSaltCell" class="py-3.5 px-2 text-right tabular-nums text-slate-300">0mg</td>
+                            <td id="totalCaloriesCell" class="py-3.5 px-2 text-right tabular-nums text-white">0</td>
+                            <td class="py-3.5 px-4 sm:px-5 text-right text-xs font-medium text-slate-400">kcal</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Edit Goals Modal -->
+    <div id="goalsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-xl w-full max-w-md overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+                <h3 class="text-base font-bold text-slate-900">Edit Daily Goals</h3>
+                <button id="closeGoalsBtn" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <form id="goalsForm" class="p-5 flex flex-col gap-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label for="goalProteinInput" class="block text-xs font-semibold text-slate-600 mb-1">Protein Goal (g)</label>
+                        <input type="number" id="goalProteinInput" min="0" required class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900 tabular-nums" />
+                    </div>
+                    <div>
+                        <label for="goalFatInput" class="block text-xs font-semibold text-slate-600 mb-1">Fat Goal (g)</label>
+                        <input type="number" id="goalFatInput" min="0" required class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900 tabular-nums" />
+                    </div>
+                    <div>
+                        <label for="goalCarbsInput" class="block text-xs font-semibold text-slate-600 mb-1">Carbs Goal (g)</label>
+                        <input type="number" id="goalCarbsInput" min="0" required class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900 tabular-nums" />
+                    </div>
+                    <div>
+                        <label for="goalFiberInput" class="block text-xs font-semibold text-slate-600 mb-1">Fiber Goal (g)</label>
+                        <input type="number" id="goalFiberInput" min="0" required class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900 tabular-nums" />
+                    </div>
+                    <div>
+                        <label for="goalSaltInput" class="block text-xs font-semibold text-slate-600 mb-1">Salt Goal (mg)</label>
+                        <input type="number" id="goalSaltInput" min="0" required class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900 tabular-nums" />
+                    </div>
+                    <div>
+                        <label for="goalCaloriesInput" class="block text-xs font-semibold text-slate-600 mb-1">Calories Goal (kcal)</label>
+                        <input type="number" id="goalCaloriesInput" min="0" required class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900 tabular-nums" />
+                    </div>
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button type="button" id="cancelGoalsBtn" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors">Cancel</button>
+                    <button type="submit" class="px-4 py-2 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-xl transition-colors">Save Goals</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Daily Summary History Modal -->
+    <div id="historyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-xl w-full max-w-2xl max-h-[80vh] flex flex-col overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-bold text-slate-900">Daily Summary History</h3>
+                    <p class="text-xs text-slate-500">Click any date to jump straight to that day's log.</p>
+                </div>
+                <button id="closeHistoryBtn" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <div class="overflow-y-auto flex-1">
+                <table class="w-full text-left border-collapse">
+                    <thead class="sticky top-0 bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                        <tr>
+                            <th class="py-3 px-5">Date</th>
+                            <th class="py-3 px-2.5 text-right">Items</th>
+                            <th class="py-3 px-2.5 text-right">Protein (g)</th>
+                            <th class="py-3 px-2.5 text-right">Fat (g)</th>
+                            <th class="py-3 px-2.5 text-right">Carbs (g)</th>
+                            <th class="py-3 px-2.5 text-right">Fiber (g)</th>
+                            <th class="py-3 px-2.5 text-right">Salt (mg)</th>
+                            <th class="py-3 px-5 text-right">Calories</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyTableBody" class="divide-y divide-slate-100 text-sm">
+                        <!-- Dynamically Populated -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Manage Favorites Modal -->
+    <div id="favoritesModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-bold text-slate-900">Manage Favorites</h3>
+                    <p class="text-xs text-slate-500">Add, edit, or remove your 1-click Quick-Add entries.</p>
+                </div>
+                <button id="closeFavoritesBtn" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <div class="p-5 overflow-y-auto flex-1 flex flex-col gap-5">
+                <!-- Add New Favorite Form -->
+                <form id="newFavoriteForm" class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col gap-3">
+                    <div class="text-xs font-bold uppercase tracking-wider text-slate-600">Add New Favorite</div>
+                    <div class="grid grid-cols-2 sm:grid-cols-6 gap-2.5 items-end">
+                        <div class="col-span-2 sm:col-span-6">
+                            <label for="favNameInput" class="block text-xs font-semibold text-slate-600 mb-1">Item Name</label>
+                            <input type="text" id="favNameInput" placeholder="e.g., Greek Yogurt Bowl" required
+                                class="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900" />
+                        </div>
+                        <div>
+                            <label for="favProteinInput" class="block text-xs font-semibold text-slate-600 mb-1">Prot (g)</label>
+                            <input type="number" id="favProteinInput" step="any" min="0" placeholder="0"
+                                class="w-full px-2.5 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 tabular-nums" />
+                        </div>
+                        <div>
+                            <label for="favFatInput" class="block text-xs font-semibold text-slate-600 mb-1">Fat (g)</label>
+                            <input type="number" id="favFatInput" step="any" min="0" placeholder="0"
+                                class="w-full px-2.5 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 tabular-nums" />
+                        </div>
+                        <div>
+                            <label for="favCarbsInput" class="block text-xs font-semibold text-slate-600 mb-1">Carbs (g)</label>
+                            <input type="number" id="favCarbsInput" step="any" min="0" placeholder="0"
+                                class="w-full px-2.5 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 tabular-nums" />
+                        </div>
+                        <div>
+                            <label for="favFiberInput" class="block text-xs font-semibold text-slate-600 mb-1">Fiber (g)</label>
+                            <input type="number" id="favFiberInput" step="any" min="0" placeholder="0"
+                                class="w-full px-2.5 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 tabular-nums" />
+                        </div>
+                        <div>
+                            <label for="favSaltInput" class="block text-xs font-semibold text-slate-600 mb-1">Salt (mg)</label>
+                            <input type="number" id="favSaltInput" step="any" min="0" placeholder="0"
+                                class="w-full px-2.5 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-500 tabular-nums" />
+                        </div>
+                        <div>
+                            <label for="favCaloriesInput" class="block text-xs font-semibold text-slate-600 mb-1">Calories</label>
+                            <input type="number" id="favCaloriesInput" step="any" min="0" placeholder="Auto"
+                                class="w-full px-2.5 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900 tabular-nums" />
+                        </div>
+                    </div>
+                    <div class="flex justify-end pt-1">
+                        <button type="submit" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg transition-colors cursor-pointer">
+                            + Add Favorite
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Saved Favorites List -->
+                <div class="flex flex-col gap-2">
+                    <div class="text-xs font-bold uppercase tracking-wider text-slate-600">Saved Favorites</div>
+                    <div class="border border-slate-200 rounded-xl overflow-x-auto">
+                        <table class="w-full text-left border-collapse min-w-[580px]">
+                            <thead class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                <tr>
+                                    <th class="py-2.5 px-3">Item Name</th>
+                                    <th class="py-2.5 px-2 text-right">Prot</th>
+                                    <th class="py-2.5 px-2 text-right">Fat</th>
+                                    <th class="py-2.5 px-2 text-right">Carbs</th>
+                                    <th class="py-2.5 px-2 text-right">Fiber</th>
+                                    <th class="py-2.5 px-2 text-right">Salt</th>
+                                    <th class="py-2.5 px-2 text-right">Kcal</th>
+                                    <th class="py-2.5 px-3 text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="favoritesModalTableBody" class="divide-y divide-slate-100 text-xs">
+                                <!-- Dynamically Populated -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Subtle Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg transform translate-y-12 opacity-0 transition-all duration-200 pointer-events-none flex items-center gap-2">
+        <span id="toastMessage">Saved</span>
+    </div>
+
+    <script>
+        /**
+         * Daily Macro & Calorie Tracker
+         * Single-file application with localStorage persistence.
+         */
+        (function () {
+            const STORAGE_ENTRIES_KEY = 'macro_tracker_entries_v1';
+            const STORAGE_GOALS_KEY = 'macro_tracker_goals_v1';
+            const STORAGE_FAVORITES_KEY = 'macro_tracker_favorites';
+
+            const DEFAULT_GOALS = {
+                protein: 150,
+                fat: 65,
+                carbs: 100,
+                fiber: 25,
+                salt: 2300,
+                calories: 1800
+            };
+
+            const DEFAULT_FAVORITES = [
+                { id: 'fav_1', name: '3 Spinach Egg White Frittatas', protein: 15, fat: 10.5, carbs: 15, fiber: 3, salt: 510, calories: 210 },
+                { id: 'fav_2', name: 'Veggie Burger (3 patties)', protein: 27, fat: 10.5, carbs: 27, fiber: 12, salt: 1050, calories: 300 },
+                { id: 'fav_3', name: 'Oikos Vanilla 30g Protein Shake', protein: 30, fat: 3, carbs: 4, fiber: 0, salt: 200, calories: 160 },
+                { id: 'fav_4', name: 'Slate Vanilla 32g Protein Shake', protein: 32, fat: 1.5, carbs: 5, fiber: 1, salt: 260, calories: 160 },
+                { id: 'fav_5', name: 'Tuna Salad (no dressing)', protein: 20, fat: 1, carbs: 4, fiber: 1, salt: 250, calories: 110 },
+                { id: 'fav_6', name: 'Atlantic Salmon Burger', protein: 21, fat: 12, carbs: 2, fiber: 0, salt: 480, calories: 200 }
+            ];
+
+            // State (merge saved goals with defaults for backward compatibility)
+            let state = {
+                selectedDate: getTodayDateString(),
+                entriesByDate: loadJSON(STORAGE_ENTRIES_KEY, {}),
+                goals: { ...DEFAULT_GOALS, ...loadJSON(STORAGE_GOALS_KEY, {}) },
+                favorites: loadJSON(STORAGE_FAVORITES_KEY, null) ?? DEFAULT_FAVORITES,
+                editingId: null,
+                editingFavId: null
+            };
+
+            // State (merge saved goals with defaults for backward compatibility)
+            let state = {
+                selectedDate: getTodayDateString(),
+                entriesByDate: loadJSON(STORAGE_ENTRIES_KEY, {}),
+                goals: { ...DEFAULT_GOALS, ...loadJSON(STORAGE_GOALS_KEY, {}) },
+                editingId: null
+            };
+
+            // DOM Elements
+            const datePicker = document.getElementById('datePicker');
+            const prevDayBtn = document.getElementById('prevDayBtn');
+            const nextDayBtn = document.getElementById('nextDayBtn');
+            const todayBtn = document.getElementById('todayBtn');
+            const selectedDateLabel = document.getElementById('selectedDateLabel');
+
+            const entryForm = document.getElementById('entryForm');
+            const inputName = document.getElementById('inputName');
+            const inputProtein = document.getElementById('inputProtein');
+            const inputFat = document.getElementById('inputFat');
+            const inputCarbs = document.getElementById('inputCarbs');
+            const inputFiber = document.getElementById('inputFiber');
+            const inputSalt = document.getElementById('inputSalt');
+            const inputCalories = document.getElementById('inputCalories');
+
+            const entriesTableBody = document.getElementById('entriesTableBody');
+            const entryCountBadge = document.getElementById('entryCountBadge');
+
+            // Summary Cards
+            const cardProteinVal = document.getElementById('cardProteinVal');
+            const cardProteinGoal = document.getElementById('cardProteinGoal');
+            const barProtein = document.getElementById('barProtein');
+
+            const cardFatVal = document.getElementById('cardFatVal');
+            const cardFatGoal = document.getElementById('cardFatGoal');
+            const barFat = document.getElementById('barFat');
+
+            const cardCarbsVal = document.getElementById('cardCarbsVal');
+            const cardCarbsGoal = document.getElementById('cardCarbsGoal');
+            const barCarbs = document.getElementById('barCarbs');
+
+            const cardFiberVal = document.getElementById('cardFiberVal');
+            const cardFiberGoal = document.getElementById('cardFiberGoal');
+            const barFiber = document.getElementById('barFiber');
+
+            const cardSaltVal = document.getElementById('cardSaltVal');
+            const cardSaltGoal = document.getElementById('cardSaltGoal');
+            const barSalt = document.getElementById('barSalt');
+
+            const cardCaloriesVal = document.getElementById('cardCaloriesVal');
+            const cardCaloriesGoal = document.getElementById('cardCaloriesGoal');
+            const barCalories = document.getElementById('barCalories');
+
+            // Table Totals
+            const totalProteinCell = document.getElementById('totalProteinCell');
+            const totalFatCell = document.getElementById('totalFatCell');
+            const totalCarbsCell = document.getElementById('totalCarbsCell');
+            const totalFiberCell = document.getElementById('totalFiberCell');
+            const totalSaltCell = document.getElementById('totalSaltCell');
+            const totalCaloriesCell = document.getElementById('totalCaloriesCell');
+
+            // Modals & Buttons
+            const goalsModal = document.getElementById('goalsModal');
+            const openGoalsBtn = document.getElementById('openGoalsBtn');
+            const closeGoalsBtn = document.getElementById('closeGoalsBtn');
+            const cancelGoalsBtn = document.getElementById('cancelGoalsBtn');
+            const goalsForm = document.getElementById('goalsForm');
+            const goalProteinInput = document.getElementById('goalProteinInput');
+            const goalFatInput = document.getElementById('goalFatInput');
+            const goalCarbsInput = document.getElementById('goalCarbsInput');
+            const goalFiberInput = document.getElementById('goalFiberInput');
+            const goalSaltInput = document.getElementById('goalSaltInput');
+            const goalCaloriesInput = document.getElementById('goalCaloriesInput');
+
+            const historyModal = document.getElementById('historyModal');
+            const openHistoryBtn = document.getElementById('openHistoryBtn');
+            const closeHistoryBtn = document.getElementById('closeHistoryBtn');
+            const historyTableBody = document.getElementById('historyTableBody');
+
+            const favoritesGrid = document.getElementById('favoritesGrid');
+            const openFavoritesBtn = document.getElementById('openFavoritesBtn');
+            const closeFavoritesBtn = document.getElementById('closeFavoritesBtn');
+            const favoritesModal = document.getElementById('favoritesModal');
+            const newFavoriteForm = document.getElementById('newFavoriteForm');
+            const favNameInput = document.getElementById('favNameInput');
+            const favProteinInput = document.getElementById('favProteinInput');
+            const favFatInput = document.getElementById('favFatInput');
+            const favCarbsInput = document.getElementById('favCarbsInput');
+            const favFiberInput = document.getElementById('favFiberInput');
+            const favSaltInput = document.getElementById('favSaltInput');
+            const favCaloriesInput = document.getElementById('favCaloriesInput');
+            const favoritesModalTableBody = document.getElementById('favoritesModalTableBody');
+            const saveAsFavoriteBtn = document.getElementById('saveAsFavoriteBtn');
+
+            const copyCsvBtn = document.getElementById('copyCsvBtn');
+            const exportCsvBtn = document.getElementById('exportCsvBtn');
+            const toastEl = document.getElementById('toast');
+            const toastMessage = document.getElementById('toastMessage');
+
+            // Helpers
+            function getTodayDateString() {
+                const now = new Date();
+                const year = now.getFullYear();
+                const month = String(now.getMonth() + 1).padStart(2, '0');
+                const day = String(now.getDate()).padStart(2, '0');
+                return `${year}-${month}-${day}`;
+            }
+
+            function shiftDate(dateStr, days) {
+                const [y, m, d] = dateStr.split('-').map(Number);
+                const date = new Date(y, m - 1, d);
+                date.setDate(date.getDate() + days);
+                const year = date.getFullYear();
+                const month = String(date.getMonth() + 1).padStart(2, '0');
+                const day = String(date.getDate()).padStart(2, '0');
+                return `${year}-${month}-${day}`;
+            }
+
+            function formatReadableDate(dateStr) {
+                const [y, m, d] = dateStr.split('-').map(Number);
+                const date = new Date(y, m - 1, d);
+                const today = getTodayDateString();
+                if (dateStr === today) {
+                    return 'Today';
+                }
+                if (dateStr === shiftDate(today, -1)) {
+                    return 'Yesterday';
+                }
+                return date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+            }
+
+            function loadJSON(key, fallback) {
+                try {
+                    const raw = localStorage.getItem(key);
+                    return raw ? JSON.parse(raw) : fallback;
+                } catch (e) {
+                    console.error('Error reading localStorage:', e);
+                    return fallback;
+                }
+            }
+
+            function saveEntries() {
+                try {
+                    localStorage.setItem(STORAGE_ENTRIES_KEY, JSON.stringify(state.entriesByDate));
+                } catch (e) {
+                    console.error('Error saving entries:', e);
+                }
+            }
+
+            function saveGoals() {
+                try {
+                    localStorage.setItem(STORAGE_GOALS_KEY, JSON.stringify(state.goals));
+                } catch (e) {
+                    console.error('Error saving goals:', e);
+                }
+            }
+
+            function saveFavorites() {
+                try {
+                    localStorage.setItem(STORAGE_FAVORITES_KEY, JSON.stringify(state.favorites));
+                } catch (e) {
+                    console.error('Error saving favorites:', e);
+                }
+            }
+
+            function roundNum(num) {
+                const n = Number(num) || 0;
+                return Math.round(n * 10) / 10;
+            }
+
+            function showToast(msg) {
+                toastMessage.textContent = msg;
+                toastEl.classList.remove('translate-y-12', 'opacity-0');
+                clearTimeout(showToast._timer);
+                showToast._timer = setTimeout(() => {
+                    toastEl.classList.add('translate-y-12', 'opacity-0');
+                }, 2200);
+            }
+
+            function generateId() {
+                return 'id_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+            }
+
+            function calculateCalories(p, f, c) {
+                return Math.round((4 * p) + (9 * f) + (4 * c));
+            }
+
+            // Render Functions
+            function renderFavorites() {
+                favoritesGrid.innerHTML = '';
+                if (!state.favorites.length) {
+                    favoritesGrid.innerHTML = '<span class="text-xs text-slate-400">No favorites yet. Click "+ Manage Favorites" or use the star button below to add one.</span>';
+                    return;
+                }
+
+                state.favorites.forEach(fav => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'group flex flex-col items-start text-left px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-900 hover:border-slate-900 hover:text-white active:scale-[0.98] transition-all cursor-pointer';
+                    btn.innerHTML = `
+                        <span class="text-xs font-bold text-slate-800 group-hover:text-white leading-tight">${escapeHtml(fav.name)}</span>
+                        <span class="text-[11px] font-medium text-slate-500 group-hover:text-slate-300 tabular-nums mt-0.5">${Math.round(fav.calories)} kcal &bull; ${roundNum(fav.protein)}g P</span>
+                    `;
+                    btn.addEventListener('click', () => {
+                        if (!state.entriesByDate[state.selectedDate]) {
+                            state.entriesByDate[state.selectedDate] = [];
+                        }
+                        state.entriesByDate[state.selectedDate].push({
+                            id: generateId(),
+                            name: fav.name,
+                            protein: Number(fav.protein) || 0,
+                            fat: Number(fav.fat) || 0,
+                            carbs: Number(fav.carbs) || 0,
+                            fiber: Number(fav.fiber) || 0,
+                            salt: Number(fav.salt) || 0,
+                            calories: Number(fav.calories) || 0
+                        });
+                        saveEntries();
+                        render();
+                        showToast(`Added "${fav.name}" to today's log`);
+                    });
+                    favoritesGrid.appendChild(btn);
+                });
+            }
+
+            function renderFavoritesModalTable() {
+                favoritesModalTableBody.innerHTML = '';
+                if (!state.favorites.length) {
+                    favoritesModalTableBody.innerHTML = `
+                        <tr>
+                            <td colspan="8" class="py-6 px-3 text-center text-slate-400">No favorites saved yet.</td>
+                        </tr>
+                    `;
+                    return;
+                }
+
+                state.favorites.forEach(fav => {
+                    const tr = document.createElement('tr');
+                    if (state.editingFavId === fav.id) {
+                        tr.className = 'bg-indigo-50/50';
+                        tr.innerHTML = `
+                            <td class="py-2 px-2">
+                                <input type="text" data-fav-edit="name" value="${escapeHtml(fav.name)}" class="w-full px-2 py-1 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-slate-900" />
+                            </td>
+                            <td class="py-2 px-1">
+                                <input type="number" step="any" min="0" data-fav-edit="protein" value="${fav.protein}" class="w-12 px-1 py-1 text-xs text-right bg-white border border-slate-300 rounded-md tabular-nums" />
+                            </td>
+                            <td class="py-2 px-1">
+                                <input type="number" step="any" min="0" data-fav-edit="fat" value="${fav.fat}" class="w-12 px-1 py-1 text-xs text-right bg-white border border-slate-300 rounded-md tabular-nums" />
+                            </td>
+                            <td class="py-2 px-1">
+                                <input type="number" step="any" min="0" data-fav-edit="carbs" value="${fav.carbs}" class="w-12 px-1 py-1 text-xs text-right bg-white border border-slate-300 rounded-md tabular-nums" />
+                            </td>
+                            <td class="py-2 px-1">
+                                <input type="number" step="any" min="0" data-fav-edit="fiber" value="${fav.fiber || 0}" class="w-12 px-1 py-1 text-xs text-right bg-white border border-slate-300 rounded-md tabular-nums" />
+                            </td>
+                            <td class="py-2 px-1">
+                                <input type="number" step="any" min="0" data-fav-edit="salt" value="${fav.salt || 0}" class="w-14 px-1 py-1 text-xs text-right bg-white border border-slate-300 rounded-md tabular-nums" />
+                            </td>
+                            <td class="py-2 px-1">
+                                <input type="number" step="any" min="0" data-fav-edit="calories" value="${fav.calories}" class="w-14 px-1 py-1 text-xs text-right bg-white border border-slate-300 rounded-md tabular-nums" />
+                            </td>
+                            <td class="py-2 px-2 text-right">
+                                <div class="flex items-center justify-end gap-1">
+                                    <button type="button" data-fav-action="save" data-id="${fav.id}" class="p-1 rounded bg-slate-900 text-white hover:bg-slate-700" title="Save">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                                        </svg>
+                                    </button>
+                                    <button type="button" data-fav-action="cancel" class="p-1 rounded bg-white border border-slate-200 text-slate-600 hover:bg-slate-100" title="Cancel">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                                        </svg>
+                                    </button>
+                                </div>
+                            </td>
+                        `;
+                    } else {
+                        tr.className = 'hover:bg-slate-50/80';
+                        tr.innerHTML = `
+                            <td class="py-2.5 px-3 font-medium text-slate-900">${escapeHtml(fav.name)}</td>
+                            <td class="py-2.5 px-2 text-right tabular-nums text-slate-700">${roundNum(fav.protein)}</td>
+                            <td class="py-2.5 px-2 text-right tabular-nums text-slate-700">${roundNum(fav.fat)}</td>
+                            <td class="py-2.5 px-2 text-right tabular-nums text-slate-700">${roundNum(fav.carbs)}</td>
+                            <td class="py-2.5 px-2 text-right tabular-nums text-slate-700">${roundNum(fav.fiber || 0)}</td>
+                            <td class="py-2.5 px-2 text-right tabular-nums text-slate-700">${Math.round(fav.salt || 0).toLocaleString()}</td>
+                            <td class="py-2.5 px-2 text-right tabular-nums font-semibold text-slate-900">${Math.round(fav.calories).toLocaleString()}</td>
+                            <td class="py-2.5 px-3 text-right">
+                                <div class="flex items-center justify-end gap-1">
+                                    <button type="button" data-fav-action="edit" data-id="${fav.id}" class="p-1 rounded text-slate-400 hover:text-slate-900 hover:bg-slate-100" title="Edit">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125" />
+                                        </svg>
+                                    </button>
+                                    <button type="button" data-fav-action="delete" data-id="${fav.id}" class="p-1 rounded text-slate-400 hover:text-rose-600 hover:bg-rose-50" title="Delete">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+                                        </svg>
+                                    </button>
+                                </div>
+                            </td>
+                        `;
+                    }
+                    favoritesModalTableBody.appendChild(tr);
+                });
+            }
+
+            function render() {
+                datePicker.value = state.selectedDate;
+                selectedDateLabel.textContent = formatReadableDate(state.selectedDate);
+                renderFavorites();
+                            </td>
+                            <td class="py-2 px-3 sm:px-4 text-right">
+                                <div class="flex items-center justify-end gap-1">
+                                    <button data-action="save-edit" data-id="${item.id}" class="p-1.5 rounded-lg bg-slate-900 text-white hover:bg-slate-700 transition-colors" title="Save">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                                        </svg>
+                                    </button>
+                                    <button data-action="cancel-edit" class="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 transition-colors" title="Cancel">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                                        </svg>
+                                    </button>
+                                </div>
+                            </td>
+                        `;
+                    } else {
+                        // Standard Display Row
+                        tr.innerHTML = `
+                            <td class="py-3 px-4 sm:px-5 font-medium text-slate-900">${escapeHtml(item.name)}</td>
+                            <td class="py-3 px-2 text-right tabular-nums text-slate-700">${roundNum(item.protein)}</td>
+                            <td class="py-3 px-2 text-right tabular-nums text-slate-700">${roundNum(item.fat)}</td>
+                            <td class="py-3 px-2 text-right tabular-nums text-slate-700">${roundNum(item.carbs)}</td>
+                            <td class="py-3 px-2 text-right tabular-nums text-slate-700">${roundNum(item.fiber || 0)}</td>
+                            <td class="py-3 px-2 text-right tabular-nums text-slate-700">${Math.round(item.salt || 0).toLocaleString()}</td>
+                            <td class="py-3 px-2 text-right tabular-nums font-semibold text-slate-900">${Math.round(item.calories).toLocaleString()}</td>
+                            <td class="py-3 px-4 sm:px-5 text-right">
+                                <div class="flex items-center justify-end gap-1">
+                                    <button data-action="edit" data-id="${item.id}" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 hover:bg-slate-100 transition-colors" title="Edit">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125" />
+                                        </svg>
+                                    </button>
+                                    <button data-action="delete" data-id="${item.id}" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors" title="Delete">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+                                        </svg>
+                                    </button>
+                                </div>
+                            </td>
+                        `;
+                    }
+
+                    entriesTableBody.appendChild(tr);
+                });
+            }
+
+            function escapeHtml(str) {
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;');
+            }
+
+            // Build CSV string of all entries
+            function generateCSV() {
+                const rows = [['Date', 'Item Name', 'Protein (g)', 'Fat (g)', 'Carbs (g)', 'Fiber (g)', 'Salt (mg)', 'Calories']];
+                const dates = Object.keys(state.entriesByDate).sort();
+                dates.forEach(date => {
+                    const entries = state.entriesByDate[date] || [];
+                    entries.forEach(item => {
+                        rows.push([
+                            date,
+                            `"${String(item.name).replace(/"/g, '""')}"`,
+                            roundNum(item.protein),
+                            roundNum(item.fat),
+                            roundNum(item.carbs),
+                            roundNum(item.fiber || 0),
+                            Math.round(item.salt || 0),
+                            Math.round(item.calories)
+                        ]);
+                    });
+                });
+                return rows.map(r => r.join(',')).join('\n');
+            }
+
+            // Event Listeners: Date Navigation
+            datePicker.addEventListener('change', (e) => {
+                if (e.target.value) {
+                    state.selectedDate = e.target.value;
+                    state.editingId = null;
+                    render();
+                }
+            });
+
+            prevDayBtn.addEventListener('click', () => {
+                state.selectedDate = shiftDate(state.selectedDate, -1);
+                state.editingId = null;
+                render();
+            });
+
+            nextDayBtn.addEventListener('click', () => {
+                state.selectedDate = shiftDate(state.selectedDate, 1);
+                state.editingId = null;
+                render();
+            });
+
+            todayBtn.addEventListener('click', () => {
+                state.selectedDate = getTodayDateString();
+                state.editingId = null;
+                render();
+            });
+
+            // Auto-update placeholder for Calories when macros change
+            function updateCaloriePlaceholder() {
+                const p = parseFloat(inputProtein.value) || 0;
+                const f = parseFloat(inputFat.value) || 0;
+                const c = parseFloat(inputCarbs.value) || 0;
+                const est = calculateCalories(p, f, c);
+                inputCalories.placeholder = est > 0 ? `${est} (auto)` : 'Auto';
+            }
+            [inputProtein, inputFat, inputCarbs].forEach(el => {
+                el.addEventListener('input', updateCaloriePlaceholder);
+            });
+
+            // Add Entry Form Submission
+            entryForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = inputName.value.trim();
+                if (!name) return;
+
+                const protein = parseFloat(inputProtein.value) || 0;
+                const fat = parseFloat(inputFat.value) || 0;
+                const carbs = parseFloat(inputCarbs.value) || 0;
+                const fiber = parseFloat(inputFiber.value) || 0;
+                const salt = parseFloat(inputSalt.value) || 0;
+                const rawCal = inputCalories.value.trim();
+                const calories = rawCal !== '' ? (parseFloat(rawCal) || 0) : calculateCalories(protein, fat, carbs);
+
+                if (!state.entriesByDate[state.selectedDate]) {
+                    state.entriesByDate[state.selectedDate] = [];
+                }
+
+                state.entriesByDate[state.selectedDate].push({
+                    id: generateId(),
+                    name,
+                    protein,
+                    fat,
+                    carbs,
+                    fiber,
+                    salt,
+                    calories
+                });
+
+                saveEntries();
+                entryForm.reset();
+                inputCalories.placeholder = 'Auto';
+                inputName.focus();
+                render();
+                showToast(`Added "${name}"`);
+            });
+
+            // Table Row Actions (Edit, Save, Cancel, Delete)
+            entriesTableBody.addEventListener('click', (e) => {
+                const btn = e.target.closest('button[data-action]');
+                if (!btn) return;
+
+                const action = btn.dataset.action;
+                const id = btn.dataset.id;
+
+                if (action === 'edit') {
+                    state.editingId = id;
+                    render();
+                } else if (action === 'cancel-edit') {
+                    state.editingId = null;
+                    render();
+                } else if (action === 'delete') {
+                    const list = state.entriesByDate[state.selectedDate] || [];
+                    state.entriesByDate[state.selectedDate] = list.filter(i => i.id !== id);
+                    if (state.entriesByDate[state.selectedDate].length === 0) {
+                        delete state.entriesByDate[state.selectedDate];
+                    }
+                    saveEntries();
+                    render();
+                    showToast('Entry deleted');
+                } else if (action === 'save-edit') {
+                    const tr = btn.closest('tr');
+                    const name = tr.querySelector('[data-edit="name"]').value.trim();
+                    const protein = parseFloat(tr.querySelector('[data-edit="protein"]').value) || 0;
+                    const fat = parseFloat(tr.querySelector('[data-edit="fat"]').value) || 0;
+                    const carbs = parseFloat(tr.querySelector('[data-edit="carbs"]').value) || 0;
+                    const fiber = parseFloat(tr.querySelector('[data-edit="fiber"]').value) || 0;
+                    const salt = parseFloat(tr.querySelector('[data-edit="salt"]').value) || 0;
+                    const rawCal = tr.querySelector('[data-edit="calories"]').value.trim();
+                    const calories = rawCal !== '' ? (parseFloat(rawCal) || 0) : calculateCalories(protein, fat, carbs);
+
+                    if (!name) return;
+
+                    const list = state.entriesByDate[state.selectedDate] || [];
+                    const idx = list.findIndex(i => i.id === id);
+                    if (idx !== -1) {
+                        list[idx] = { ...list[idx], name, protein, fat, carbs, fiber, salt, calories };
+                        saveEntries();
+                    }
+                    state.editingId = null;
+                    render();
+                    showToast('Entry updated');
+                }
+            });
+
+            // Goals Modal
+            function openGoalsModal() {
+                goalProteinInput.value = state.goals.protein;
+                goalFatInput.value = state.goals.fat;
+                goalCarbsInput.value = state.goals.carbs;
+                goalFiberInput.value = state.goals.fiber;
+                goalSaltInput.value = state.goals.salt;
+                goalCaloriesInput.value = state.goals.calories;
+                goalsModal.classList.remove('hidden');
+                goalsModal.classList.add('flex');
+            }
+
+            function closeGoalsModal() {
+                goalsModal.classList.add('hidden');
+                goalsModal.classList.remove('flex');
+            }
+
+            openGoalsBtn.addEventListener('click', openGoalsModal);
+            closeGoalsBtn.addEventListener('click', closeGoalsModal);
+            cancelGoalsBtn.addEventListener('click', closeGoalsModal);
+            goalsModal.addEventListener('click', (e) => {
+                if (e.target === goalsModal) closeGoalsModal();
+            });
+
+            goalsForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                state.goals = {
+                    protein: Math.max(0, Number(goalProteinInput.value) || 0),
+                    fat: Math.max(0, Number(goalFatInput.value) || 0),
+                    carbs: Math.max(0, Number(goalCarbsInput.value) || 0),
+                    fiber: Math.max(0, Number(goalFiberInput.value) || 0),
+                    salt: Math.max(0, Number(goalSaltInput.value) || 0),
+                    calories: Math.max(0, Number(goalCaloriesInput.value) || 0)
+                };
+                saveGoals();
+                closeGoalsModal();
+                render();
+                showToast('Daily goals updated');
+            });
+
+            // History Modal
+            function openHistoryModal() {
+                const dates = Object.keys(state.entriesByDate).sort().reverse();
+                historyTableBody.innerHTML = '';
+
+                if (dates.length === 0) {
+                    historyTableBody.innerHTML = `
+                        <tr>
+                            <td colspan="8" class="py-10 px-5 text-center text-slate-400 text-sm">
+                                No history recorded yet.
+                            </td>
+                        </tr>
+                    `;
+                } else {
+                    dates.forEach(date => {
+                        const entries = state.entriesByDate[date] || [];
+                        let p = 0, f = 0, c = 0, fiber = 0, salt = 0, kcal = 0;
+                        entries.forEach(i => {
+                            p += Number(i.protein) || 0;
+                            f += Number(i.fat) || 0;
+                            c += Number(i.carbs) || 0;
+                            fiber += Number(i.fiber) || 0;
+                            salt += Number(i.salt) || 0;
+                            kcal += Number(i.calories) || 0;
+                        });
+
+                        const tr = document.createElement('tr');
+                        tr.className = 'hover:bg-slate-50 cursor-pointer transition-colors';
+                        tr.innerHTML = `
+                            <td class="py-3 px-5 font-semibold text-slate-900">
+                                ${date}
+                                <span class="ml-1.5 text-xs font-medium text-slate-400">${formatReadableDate(date)}</span>
+                            </td>
+                            <td class="py-3 px-2.5 text-right tabular-nums text-slate-500">${entries.length}</td>
+                            <td class="py-3 px-2.5 text-right tabular-nums text-slate-700">${roundNum(p)}</td>
+                            <td class="py-3 px-2.5 text-right tabular-nums text-slate-700">${roundNum(f)}</td>
+                            <td class="py-3 px-2.5 text-right tabular-nums text-slate-700">${roundNum(c)}</td>
+                            <td class="py-3 px-2.5 text-right tabular-nums text-slate-700">${roundNum(fiber)}</td>
+                            <td class="py-3 px-2.5 text-right tabular-nums text-slate-700">${Math.round(salt).toLocaleString()}</td>
+                            <td class="py-3 px-5 text-right tabular-nums font-bold text-slate-900">${Math.round(kcal).toLocaleString()}</td>
+                        `;
+                        tr.addEventListener('click', () => {
+                            state.selectedDate = date;
+                            state.editingId = null;
+                            closeHistoryModal();
+                            render();
+                        });
+                        historyTableBody.appendChild(tr);
+                    });
+                }
+
+                historyModal.classList.remove('hidden');
+                historyModal.classList.add('flex');
+            }
+
+            function closeHistoryModal() {
+                historyModal.classList.add('hidden');
+                historyModal.classList.remove('flex');
+            }
+
+            openHistoryBtn.addEventListener('click', openHistoryModal);
+            closeHistoryBtn.addEventListener('click', closeHistoryModal);
+            historyModal.addEventListener('click', (e) => {
+                if (e.target === historyModal) closeHistoryModal();
+            });
+
+            // Quick Copy CSV (using execCommand for iFrame compatibility)
+            openFavoritesBtn.addEventListener('click', () => {
+                state.editingFavId = null;
+                renderFavoritesModalTable();
+                favoritesModal.classList.remove('hidden');
+                favoritesModal.classList.add('flex');
+            });
+
+            function closeFavoritesModal() {
+                favoritesModal.classList.add('hidden');
+                favoritesModal.classList.remove('flex');
+            }
+
+            closeFavoritesBtn.addEventListener('click', closeFavoritesModal);
+            favoritesModal.addEventListener('click', (e) => {
+                if (e.target === favoritesModal) closeFavoritesModal();
+            });
+
+            function updateFavCaloriePlaceholder() {
+                const p = parseFloat(favProteinInput.value) || 0;
+                const f = parseFloat(favFatInput.value) || 0;
+                const c = parseFloat(favCarbsInput.value) || 0;
+                const est = calculateCalories(p, f, c);
+                favCaloriesInput.placeholder = est > 0 ? `${est} (auto)` : 'Auto';
+            }
+            [favProteinInput, favFatInput, favCarbsInput].forEach(el => {
+                el.addEventListener('input', updateFavCaloriePlaceholder);
+            });
+
+            newFavoriteForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = favNameInput.value.trim();
+                if (!name) return;
+
+                const protein = parseFloat(favProteinInput.value) || 0;
+                const fat = parseFloat(favFatInput.value) || 0;
+                const carbs = parseFloat(favCarbsInput.value) || 0;
+                const fiber = parseFloat(favFiberInput.value) || 0;
+                const salt = parseFloat(favSaltInput.value) || 0;
+                const rawCal = favCaloriesInput.value.trim();
+                const calories = rawCal !== '' ? (parseFloat(rawCal) || 0) : calculateCalories(protein, fat, carbs);
+
+                state.favorites.push({
+                    id: 'fav_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                    name,
+                    protein,
+                    fat,
+                    carbs,
+                    fiber,
+                    salt,
+                    calories
+                });
+                saveFavorites();
+                newFavoriteForm.reset();
+                favCaloriesInput.placeholder = 'Auto';
+                renderFavoritesModalTable();
+                renderFavorites();
+                showToast(`Saved "${name}" to Favorites`);
+            });
+
+            favoritesModalTableBody.addEventListener('click', (e) => {
+                const btn = e.target.closest('button[data-fav-action]');
+                if (!btn) return;
+                const action = btn.dataset.favAction;
+                const id = btn.dataset.id;
+
+                if (action === 'edit') {
+                    state.editingFavId = id;
+                    renderFavoritesModalTable();
+                } else if (action === 'cancel') {
+                    state.editingFavId = null;
+                    renderFavoritesModalTable();
+                } else if (action === 'delete') {
+                    state.favorites = state.favorites.filter(f => f.id !== id);
+                    saveFavorites();
+                    renderFavoritesModalTable();
+                    renderFavorites();
+                    showToast('Favorite removed');
+                } else if (action === 'save') {
+                    const tr = btn.closest('tr');
+                    const name = tr.querySelector('[data-fav-edit="name"]').value.trim();
+                    const protein = parseFloat(tr.querySelector('[data-fav-edit="protein"]').value) || 0;
+                    const fat = parseFloat(tr.querySelector('[data-fav-edit="fat"]').value) || 0;
+                    const carbs = parseFloat(tr.querySelector('[data-fav-edit="carbs"]').value) || 0;
+                    const fiber = parseFloat(tr.querySelector('[data-fav-edit="fiber"]').value) || 0;
+                    const salt = parseFloat(tr.querySelector('[data-fav-edit="salt"]').value) || 0;
+                    const rawCal = tr.querySelector('[data-fav-edit="calories"]').value.trim();
+                    const calories = rawCal !== '' ? (parseFloat(rawCal) || 0) : calculateCalories(protein, fat, carbs);
+
+                    if (!name) return;
+                    const idx = state.favorites.findIndex(f => f.id === id);
+                    if (idx !== -1) {
+                        state.favorites[idx] = { ...state.favorites[idx], name, protein, fat, carbs, fiber, salt, calories };
+                        saveFavorites();
+                    }
+                    state.editingFavId = null;
+                    renderFavoritesModalTable();
+                    renderFavorites();
+                    showToast('Favorite updated');
+                }
+            });
+
+            saveAsFavoriteBtn.addEventListener('click', () => {
+                const name = inputName.value.trim();
+                if (!name) {
+                    showToast('Enter an item name first');
+                    inputName.focus();
+                    return;
+                }
+                const protein = parseFloat(inputProtein.value) || 0;
+                const fat = parseFloat(inputFat.value) || 0;
+                const carbs = parseFloat(inputCarbs.value) || 0;
+                const fiber = parseFloat(inputFiber.value) || 0;
+                const salt = parseFloat(inputSalt.value) || 0;
+                const rawCal = inputCalories.value.trim();
+                const calories = rawCal !== '' ? (parseFloat(rawCal) || 0) : calculateCalories(protein, fat, carbs);
+
+                state.favorites.push({
+                    id: 'fav_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                    name,
+                    protein,
+                    fat,
+                    carbs,
+                    fiber,
+                    salt,
+                    calories
+                });
+                saveFavorites();
+                renderFavorites();
+                showToast(`Saved "${name}" to Favorites`);
+            });
+
+            copyCsvBtn.addEventListener('click', () => {
+                const csv = generateCSV();
+                const textarea = document.createElement('textarea');
+                textarea.value = csv;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                try {
+                    document.execCommand('copy');
+                    showToast('CSV copied to clipboard!');
+                } catch (err) {
+                    showToast('Could not copy CSV');
+                }
+                document.body.removeChild(textarea);
+            });
+
+            // Export CSV File
+            exportCsvBtn.addEventListener('click', () => {
+                const csv = generateCSV();
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `macro-tracker-export-${getTodayDateString()}.csv`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+                showToast('CSV exported!');
+            });
+
+            // Initial Render
+            render();
+        })();
+    </script>
+</body>
+</html>
